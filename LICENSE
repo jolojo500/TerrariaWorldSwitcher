@@ -1,45 +1,90 @@
-DUAL LICENSE
+PROPRIETARY LICENSE WITH NON-COMMERCIAL OPEN RIGHTS
 
-Copyright (c) 2025 jolojo500
+Copyright (C) 2025–2026 jolojo500
+Original Repository: https://github.com/jolojo500/TerrariaWorldSwitcher
 
-This project is dual-licensed:
-
-================================================================================
-1. NON-COMMERCIAL USE
-================================================================================
-
-For non-commercial purposes, this project is licensed under the Creative 
-Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0).
-
-You are free to:
-  - Use, modify, and distribute this software for personal, educational, or 
-    non-profit purposes
-  - Fork and create derivative works
-  
-Under these conditions:
-  - Attribution: You must give appropriate credit to jolojo500 and link back 
-    to the original repository
-  - NonCommercial: You may not use this software for commercial purposes
-
-Full license: https://creativecommons.org/licenses/by-nc/4.0/
+All rights reserved.
 
 ================================================================================
-2. COMMERCIAL USE
+GRANT OF RIGHTS – NON-COMMERCIAL USE
 ================================================================================
 
-If you wish to use this software for commercial purposes (including but not 
-limited to: selling the software, using it in a paid service, monetization 
-through ads/subscriptions/donations, or any for-profit activity), you MUST 
-obtain a separate commercial license.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to use,
+copy, modify, merge, and distribute the Software, subject to the following
+conditions:
 
-Contact for commercial licensing: 
-          - GitHub Issues: https://github.com/jolojo500/TerrariaWorldSwitcher/issues
-          - Discord: jolojo500
+1. ATTRIBUTION REQUIREMENT
+   - You MUST retain this copyright notice in all copies of the Software
+   - You MUST include a prominent link to the original repository:
+     https://github.com/jolojo500/TerrariaWorldSwitcher
+   - You MUST credit jolojo500 as the original author in any documentation,
+     user interface, or distribution materials
 
-Commercial use without permission is prohibited and will be pursued.
+2. NON-COMMERCIAL RESTRICTION
+   - You may NOT use the Software for commercial purposes without prior
+     written permission from jolojo500
+   - "Commercial purposes" means any activity intended to generate revenue,
+     including but not limited to:
+       * Selling the Software or derivative works
+       * Using the Software in a paid product or service
+       * Monetization through advertisements, subscriptions, donations,
+         or any other form of payment
+       * Any business or for-profit use
+
+3. SHARE-ALIKE FOR MODIFICATIONS
+   - If you distribute modified versions of the Software, you MUST:
+       * Make your modifications publicly available
+       * License them under the same terms as this license
+       * Clearly indicate the changes you made
+       * Include a link back to the original repository
+
+4. NO REMOVAL OF RESTRICTIONS
+   - You may NOT remove, alter, or bypass the terms of this license
+   - All copies and derivative works MUST include this complete license text
+
+================================================================================
+COMMERCIAL USE
+================================================================================
+
+To use this Software for commercial purposes, you MUST obtain a separate
+commercial license from the copyright holder.
+
+Contact for commercial licensing:
+  - GitHub Issues: https://github.com/jolojo500/TerrariaWorldSwitcher/issues
+  - Discord: jolojo500
+
+Any commercial use without explicit permission is a violation of this license
+and applicable copyright law.
+
+================================================================================
+SCOPE AND DURATION
+================================================================================
+
+This license applies to:
+  - All code in this repository from the first commit onward
+  - All past, present, and future versions of the Software
+  - All derivative works based on the Software
+
+The copyright holder reserves the right to:
+  - Grant or deny commercial licenses at their sole discretion
+  - Modify the license terms for future versions of the Software
+  - Enforce this license in the event of violations
+
+================================================================================
+DISCLAIMER
+================================================================================
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE,
+ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+For questions regarding this license, contact the copyright holder
+via the methods listed above.

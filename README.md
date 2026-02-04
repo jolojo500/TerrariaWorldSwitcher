@@ -19,7 +19,7 @@ Built with **.NET 10** and **Avalonia UI** for a modern, native experience on Wi
 
 ## Why?
 
-Playing Terraria with friends using using native Host&Play like with "Play via Steam" requires the **original host to always be online**. This app lets you:
+Playing Terraria with friends using native Host&Play like with "Play via Steam" requires the **original host to always be online**. This app lets you:
 
 1. Transfer world hosting to another player
 2. Archive the previous version automatically
@@ -110,28 +110,44 @@ World files remain your property. Transfer at your own risk.
 
 ## License
 
-**Dual Licensed:**
+**Custom Open Source License with Commercial Restriction**
 
-### Non-Commercial Use (Free)
-This project is free to use for:
-- ✅ Personal use
-- ✅ Educational purposes
-- ✅ Open source projects
-- ✅ Non-profit organizations
+Copyright © 2025-2026 jolojo500
 
-**Licensed under CC BY-NC 4.0** — you must credit the author and cannot use it commercially.
+### ✅ What you CAN do (Free & Open):
+- Use the software personally
+- Modify and fork the code
+- Share your modifications (must remain open source)
+- Use for education, research, or non-profit purposes
+
+### ❌ What you CANNOT do:
+- **Use commercially without permission** (selling, paid services, monetization)
+- Remove attribution or license terms
+- Close-source your modifications
+
+### 📝 Requirements:
+**ALL forks and derivatives MUST:**
+1. Credit **jolojo500** as the original author
+2. Link to: [github.com/jolojo500/TerrariaWorldSwitcher](https://github.com/jolojo500/TerrariaWorldSwitcher)
+3. Keep this license intact
+4. Share modifications publicly
 
 ### Commercial Use (Contact Required)
 Want to use this in a:
 - 💰 Paid product or service?
 - 💰 Monetized platform (ads, subscriptions)?
 - 💰 For-profit company?
+- 
+
+**Contact me first**
 
 **You need permission.** Contact me via:
 - **GitHub Issues:** [Open a discussion](https://github.com/jolojo500/TerrariaWorldSwitcher/issues)
-- **Discord:** [ton username]
+- **Discord:** jolojo500
 
 I'm reasonable and open to collaboration — just don't use my work to make money without talking to me first. 🤝
+
+**This license covers ALL code from 2025 onwards.**
 
 ---
 
