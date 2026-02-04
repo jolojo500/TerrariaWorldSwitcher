@@ -137,7 +137,6 @@ Want to use this in a:
 - 💰 Paid product or service?
 - 💰 Monetized platform (ads, subscriptions)?
 - 💰 For-profit company?
-- 
 
 **Contact me first**
 
