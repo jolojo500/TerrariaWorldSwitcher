@@ -1,0 +1,11 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The business logic, as a library. The Cli and UI projects both reference it.
+       It lives in its own folder so no project has to exclude another one's files. -->
+  <PropertyGroup>
+    <AssemblyName>TerrariaWorldSwitcher.Core</AssemblyName>
+    <RootNamespace>TerrariaWorldSwitcher</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

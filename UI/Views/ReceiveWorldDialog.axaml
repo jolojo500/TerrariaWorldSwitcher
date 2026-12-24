@@ -1,83 +1,114 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:UI.Models"
         x:Class="UI.Views.ReceiveWorldDialog"
         Title="Receive World"
-        Width="550" Height="380"
+        Width="560"
+        SizeToContent="Height"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
         Background="#1E1E1E">
-    
-    <Grid RowDefinitions="Auto,*,Auto" Margin="30">
-        
+
+    <StackPanel Margin="30" Spacing="20">
+
         <!-- Header -->
-        <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,24">
-            <TextBlock Text="📥 Receive World" 
-                       FontSize="28" 
+        <StackPanel Spacing="8">
+            <TextBlock Text="📥 Receive World"
+                       FontSize="28"
                        FontWeight="Bold"
                        Foreground="#FFFFFF"/>
-            <TextBlock Text="Connect to a host to receive their world"
+            <TextBlock Text="Connect to the current host to receive their world"
                        FontSize="13"
                        Opacity="0.6"/>
         </StackPanel>
-        
-        <!-- Content -->
-        <StackPanel Grid.Row="1" Spacing="20">
-            
-            <!-- IP Input -->
-            <StackPanel Spacing="8">
-                <TextBlock Text="Host IP Address" 
-                           FontWeight="SemiBold"
-                           FontSize="13"
-                           Opacity="0.8"/>
-                <TextBox x:Name="IpInput"
-                         Watermark="192.168.1.100 or 127.0.0.1"
-                         FontSize="15"
-                         Height="44"
-                         Padding="12"/>
-            </StackPanel>
-            
-            <!-- Status card -->
-            <Border Classes="card"
-                    Padding="20"
-                    MinHeight="120">
-                <StackPanel Spacing="12">
-                    <TextBlock x:Name="StatusText"
-                               Text="Ready to connect"
-                               TextWrapping="Wrap"
-                               FontSize="14"/>
-                    
-                    <StackPanel x:Name="ProgressPanel"
-                                IsVisible="False"
-                                Spacing="8">
-                        <ProgressBar x:Name="ReceiveProgress"
-                                     Height="8"
-                                     CornerRadius="4"/>
-                        <TextBlock x:Name="ProgressText"
-                                   FontSize="12"
-                                   Opacity="0.7"/>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-            
+
+        <!-- People we already exchanged a world with: one click instead of typing an address -->
+        <StackPanel x:Name="FriendsPanel"
+                    IsVisible="False"
+                    Spacing="8">
+            <TextBlock Text="Receive from"
+                       FontWeight="SemiBold"
+                       FontSize="13"
+                       Opacity="0.8"/>
+            <ItemsControl x:Name="FriendsItemsControl">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="models:FriendDisplayInfo">
+                        <Button Content="{Binding Label}"
+                                Click="OnFriendClicked"
+                                Margin="0,0,8,8"
+                                FontSize="13"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </StackPanel>
-        
+
+        <!-- IP Input -->
+        <StackPanel Spacing="8">
+            <TextBlock x:Name="AddressLabel"
+                       Text="Host address"
+                       FontWeight="SemiBold"
+                       FontSize="13"
+                       Opacity="0.8"/>
+            <TextBox x:Name="IpInput"
+                     Watermark="192.168.1.100"
+                     FontSize="15"
+                     Height="44"
+                     Padding="12"
+                     KeyDown="OnAddressKeyDown"/>
+            <TextBlock Text="The host sees it on their screen after clicking Start Transfer."
+                       FontSize="12"
+                       Opacity="0.5"/>
+        </StackPanel>
+
+        <!-- Status card -->
+        <Border Classes="card"
+                Padding="20"
+                MinHeight="110">
+            <StackPanel Spacing="12">
+                <TextBlock x:Name="StatusText"
+                           Text="Ready to connect"
+                           TextWrapping="Wrap"
+                           FontSize="14"/>
+
+                <StackPanel x:Name="ProgressPanel"
+                            IsVisible="False"
+                            Spacing="8">
+                    <ProgressBar x:Name="ReceiveProgress"
+                                 Height="8"
+                                 CornerRadius="4"/>
+                    <TextBlock x:Name="ProgressText"
+                               TextWrapping="Wrap"
+                               FontSize="12"
+                               Opacity="0.7"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
         <!-- Buttons -->
-        <StackPanel Grid.Row="2" 
-                    Orientation="Horizontal" 
+        <StackPanel Orientation="Horizontal"
                     HorizontalAlignment="Right"
-                    Spacing="12"
-                    Margin="0,24,0,0">
-            <Button Content="Cancel"
+                    Spacing="12">
+            <Button x:Name="CancelButton"
+                    Content="Cancel"
                     Click="OnCancelClicked"
                     Width="110"
-                    Height="40"/>
+                    Height="40"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"/>
             <Button x:Name="ConnectButton"
                     Content="Connect"
                     Click="OnConnectClicked"
                     Classes="primary"
                     Width="110"
-                    Height="40"/>
+                    Height="40"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"/>
         </StackPanel>
-        
-    </Grid>
+
+    </StackPanel>
 </Window>

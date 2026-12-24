@@ -1,17 +1,124 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="clr-namespace:UI.Models"
              x:Class="UI.Views.WorldHistoryView">
-    
-    <StackPanel Margin="20" Spacing="20">
-        <TextBlock Text="📜 World History" 
-                   FontSize="24" 
-                   FontWeight="Bold"/>
-        
-        <Button Content="⬅️ Back" 
-                Click="OnBackClicked"
-                Width="100"/>
-        
-        <TextBlock Text="History view coming soon..."/>
-    </StackPanel>
-    
+
+    <Grid RowDefinitions="Auto,*" Margin="30,20">
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Spacing="20" Margin="0,0,0,20">
+            <Button Content="← Back"
+                    Click="OnBackClicked"
+                    Width="90"
+                    HorizontalAlignment="Left"/>
+
+            <StackPanel Spacing="8">
+                <TextBlock x:Name="TitleText"
+                           FontSize="32"
+                           FontWeight="Bold"
+                           Foreground="#FFFFFF"
+                           TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="Who hosted this world, and the versions saved on this computer"
+                           FontSize="14"
+                           Opacity="0.6"/>
+            </StackPanel>
+
+            <TextBlock x:Name="NoticeText"
+                       IsVisible="False"
+                       TextWrapping="Wrap"
+                       FontSize="13"
+                       Foreground="#6CCB5F"/>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1">
+            <Grid ColumnDefinitions="*,24,*">
+
+                <!-- The rotation -->
+                <Border Grid.Column="0" Classes="card" Padding="24" VerticalAlignment="Top">
+                    <StackPanel Spacing="14">
+                        <TextBlock Text="🔁 Hosting rotation"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   Foreground="#FFFFFF"/>
+
+                        <TextBlock x:Name="NoHostsText"
+                                   IsVisible="False"
+                                   Text="This world has not been transferred yet. The list fills up as it goes around."
+                                   TextWrapping="Wrap"
+                                   FontSize="13"
+                                   Opacity="0.6"/>
+
+                        <ItemsControl x:Name="HostsItemsControl">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="models:HostDisplayInfo">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,5">
+                                        <TextBlock Grid.Column="0"
+                                                   Text="👤"
+                                                   FontSize="14"
+                                                   Margin="0,0,10,0"/>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+                                            <TextBlock Text="{Binding Name}"
+                                                       FontSize="15"
+                                                       FontWeight="SemiBold"/>
+                                            <TextBlock Text="current host"
+                                                       IsVisible="{Binding IsCurrent}"
+                                                       FontSize="12"
+                                                       Foreground="#6CCB5F"
+                                                       VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding Since}"
+                                                   FontSize="12"
+                                                   Opacity="0.55"
+                                                   VerticalAlignment="Center"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Saved versions -->
+                <Border Grid.Column="2" Classes="card" Padding="24" VerticalAlignment="Top">
+                    <StackPanel Spacing="14">
+                        <TextBlock Text="📦 Saved versions"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   Foreground="#FFFFFF"/>
+
+                        <TextBlock x:Name="ArchiveHintText"
+                                   TextWrapping="Wrap"
+                                   FontSize="13"
+                                   Opacity="0.6"/>
+
+                        <ItemsControl x:Name="ArchivesItemsControl">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="models:ArchiveDisplayInfo">
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Label}"
+                                                       FontSize="14"
+                                                       FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Size}"
+                                                       FontSize="12"
+                                                       Opacity="0.55"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1"
+                                                Content="Restore"
+                                                Click="OnRestoreArchiveClicked"
+                                                Padding="12,5"
+                                                FontSize="12"
+                                                VerticalAlignment="Center"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+            </Grid>
+        </ScrollViewer>
+
+    </Grid>
+
 </UserControl>

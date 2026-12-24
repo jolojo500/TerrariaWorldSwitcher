@@ -1,99 +1,172 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="clr-namespace:UI.Models"
              x:Class="UI.Views.WorldDetailsView">
-    
-    <Grid RowDefinitions="Auto,*" Margin="30,20">
-        
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="30,20">
+
         <!-- Header -->
-        <StackPanel Grid.Row="0" Spacing="20" Margin="0,0,0,30">
-            <Button Content="← Back" 
-                    Click="OnBackClicked"
-                    Width="90"
-                    HorizontalAlignment="Left"/>
-            
+        <StackPanel Grid.Row="0" Spacing="14" Margin="0,0,0,16">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Button x:Name="BackButton"
+                        Grid.Column="0"
+                        Content="← Back"
+                        Click="OnBackClicked"
+                        Width="90"/>
+                <Button x:Name="HistoryButton"
+                        Grid.Column="2"
+                        Content="📜 History &amp; backups"
+                        Click="OnHistoryClicked"/>
+            </Grid>
+
             <StackPanel Spacing="8">
-                <TextBlock x:Name="WorldNameText" 
-                           FontSize="36" 
+                <TextBlock x:Name="WorldNameText"
+                           FontSize="36"
                            FontWeight="Bold"
-                           Foreground="#FFFFFF"/>
-                
+                           Foreground="#FFFFFF"
+                           TextTrimming="CharacterEllipsis"/>
+
                 <TextBlock x:Name="WorldInfoText"
                            FontSize="14"
                            Opacity="0.6"/>
             </StackPanel>
         </StackPanel>
-        
+
         <!--Main zone centered -->
-        <StackPanel Grid.Row="1" 
-                    VerticalAlignment="Center"
-                    HorizontalAlignment="Center"
-                    Spacing="24"
-                    Width="500">
-            
-            <!-- Status card -->
-            <Border Classes="card"
-                    Padding="32">
-                <StackPanel Spacing="16">
-                    <TextBlock Text="🚀 Transfer Hosting" 
-                               FontSize="24"
-                               FontWeight="SemiBold"
-                               HorizontalAlignment="Center"
-                               Foreground="#FFFFFF"/>
-                    
-                    <TextBlock x:Name="StatusText"
-                               Text="Ready to transfer"
-                               HorizontalAlignment="Center"
+        <ScrollViewer Grid.Row="1">
+            <StackPanel VerticalAlignment="Center"
+                        HorizontalAlignment="Center"
+                        Spacing="20"
+                        Width="560">
+
+                <!-- shown when Terraria / tModLoader is open -->
+                <Border x:Name="GameRunningWarning"
+                        Classes="warning"
+                        IsVisible="False">
+                    <TextBlock x:Name="GameRunningText"
                                TextWrapping="Wrap"
-                               TextAlignment="Center"
-                               FontSize="14"
-                               Opacity="0.8"/>
-                    
-                    <!--ip box -->
-                    <Border x:Name="IpBox"
-                            IsVisible="False"
-                            Background="#1E1E1E"
-                            CornerRadius="6"
-                            Padding="16"
-                            Margin="0,8,0,0">
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="Share this IP with the client:"
-                                       FontSize="12"
-                                       Opacity="0.6"
-                                       HorizontalAlignment="Center"/>
-                            <TextBlock x:Name="IpText"
-                                       FontSize="20"
-                                       FontWeight="Bold"
-                                       HorizontalAlignment="Center"
-                                       Foreground="#0078D4"/>
-                        </StackPanel>
-                    </Border>
-                    
-                    <!-- Progress -->
-                    <StackPanel x:Name="ProgressPanel" 
-                                IsVisible="False"
-                                Spacing="8"
-                                Margin="0,8,0,0">
-                        <ProgressBar x:Name="TransferProgress"
-                                     Height="8"
-                                     CornerRadius="4"/>
-                        <TextBlock x:Name="ProgressText"
+                               FontSize="13"/>
+                </Border>
+
+                <!-- Status card -->
+                <Border Classes="card"
+                        Padding="28,24">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="🚀 Transfer Hosting"
+                                   FontSize="24"
+                                   FontWeight="SemiBold"
                                    HorizontalAlignment="Center"
-                                   FontSize="13"
-                                   Opacity="0.7"/>
+                                   Foreground="#FFFFFF"/>
+
+                        <TextBlock x:Name="StatusText"
+                                   HorizontalAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   FontSize="14"
+                                   Opacity="0.8"/>
+
+                        <!--ip box -->
+                        <Border x:Name="IpBox"
+                                IsVisible="False"
+                                Background="#1E1E1E"
+                                CornerRadius="6"
+                                Padding="16"
+                                Margin="0,8,0,0">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Your friend clicks Receive World and enters:"
+                                           FontSize="12"
+                                           Opacity="0.6"
+                                           HorizontalAlignment="Center"/>
+
+                                <ItemsControl x:Name="AddressList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="models:AddressDisplayInfo">
+                                            <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                                                <StackPanel Grid.Column="0"
+                                                            Orientation="Horizontal"
+                                                            Spacing="12"
+                                                            VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Address}"
+                                                               FontSize="20"
+                                                               FontWeight="Bold"
+                                                               Foreground="#3AA0F3"/>
+                                                    <TextBlock Text="{Binding Adapter}"
+                                                               FontSize="12"
+                                                               Opacity="0.5"
+                                                               VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                                <Button Grid.Column="1"
+                                                        Content="Copy"
+                                                        Click="OnCopyAddressClicked"
+                                                        Padding="12,4"
+                                                        FontSize="12"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <TextBlock x:Name="NoAddressText"
+                                           IsVisible="False"
+                                           Text="No network address found. Check that you are connected."
+                                           FontSize="13"
+                                           HorizontalAlignment="Center"/>
+
+                                <TextBlock x:Name="NetworkHintText"
+                                           TextWrapping="Wrap"
+                                           TextAlignment="Center"
+                                           FontSize="12"
+                                           Opacity="0.55"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Progress -->
+                        <StackPanel x:Name="ProgressPanel"
+                                    IsVisible="False"
+                                    Spacing="8"
+                                    Margin="0,8,0,0">
+                            <ProgressBar x:Name="TransferProgress"
+                                         Height="8"
+                                         CornerRadius="4"/>
+                            <TextBlock x:Name="ProgressText"
+                                       HorizontalAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"
+                                       FontSize="13"
+                                       Opacity="0.7"/>
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
-            </Border>
-            
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- The action button stays at the bottom of the page, outside the scrolling part,
+             so Cancel is always reachable however long the card gets. Only one of the two shows. -->
+        <StackPanel Grid.Row="2"
+                    HorizontalAlignment="Center"
+                    Width="560"
+                    Margin="0,16,0,0">
             <!--Transfer Button -->
             <Button x:Name="TransferButton"
                     Content="Start Transfer (Host Mode)"
                     Click="OnTransferHostClicked"
                     Classes="primary"
                     HorizontalAlignment="Stretch"
-                    Height="56"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    Height="52"
                     FontSize="16"/>
-            
+
+            <Button x:Name="CancelButton"
+                    Content="Cancel transfer"
+                    Click="OnCancelClicked"
+                    IsVisible="False"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    Height="52"
+                    FontSize="16"/>
         </StackPanel>
-        
+
     </Grid>
 </UserControl>

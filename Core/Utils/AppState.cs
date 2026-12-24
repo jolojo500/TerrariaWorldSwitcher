@@ -1,3 +1,5 @@
+namespace TerrariaWorldSwitcher;
+
 public enum AppState
 {
     Idle,

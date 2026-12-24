@@ -1,9 +1,10 @@
 using System;
 using Avalonia.Controls;
 using Avalonia.Input;
-using System.Collections.Generic;
+using Avalonia.Interactivity;
 using System.IO;
 using System.Linq;
+using TerrariaWorldSwitcher;
 
 using UI.Models;
 
@@ -12,91 +13,109 @@ namespace UI.Views;
 public partial class WorldListView : UserControl
 {
     private readonly MainWindow _mainWindow;
-    
+
     public WorldListView(MainWindow mainWindow)
     {
         InitializeComponent();
         _mainWindow = mainWindow;
+
+        //adding click handler (once, LoadWorlds can run again after a restore)
+        WorldsItemsControl.PointerPressed += OnWorldClicked;
+
         LoadWorlds();
     }
 
     private void LoadWorlds()
     {
-        //already existing method
-        var worlds = WorldScanner.GetWorlds();
-        
-        //adding info for cards
-        var enrichedWorlds = worlds.Select(w => new WorldDisplayInfo
-        {
-            Name = w.Name,
-            Files = w.Files,
-            SizeFormatted = CalculateSize(w),
-            LastModified = GetLastModified(w)
-        }).ToList();
+        var paths = AppServices.Paths;
+        var edition = _mainWindow.Edition;
 
-        WorldsItemsControl.ItemsSource = enrichedWorlds;
-        
-        //adding click handler
-        WorldsItemsControl.PointerPressed += OnWorldClicked;
+        HeaderText.Text = $"🗺️ Your {edition.Label()} Worlds";
+
+        //playable worlds
+        var worlds = WorldScanner.GetWorlds(paths, edition);
+
+        WorldsItemsControl.ItemsSource = worlds.Select(w => ToCard(w, ActiveStatus(w))).ToList();
+
+        //worlds that were handed over and still have a local copy
+        var away = WorldRestorer.ListDisabled(paths, edition);
+
+        AwayItemsControl.ItemsSource = away.Select(w => ToCard(w, AwayStatus(w))).ToList();
+        AwaySection.IsVisible = away.Count > 0;
+
+        //nothing at all: say where we looked, the usual cause is being on the wrong game
+        EmptyPanel.IsVisible = worlds.Count == 0;
+        if (worlds.Count == 0)
+        {
+            var other = edition == GameEdition.Vanilla ? GameEdition.TModLoader : GameEdition.Vanilla;
+
+            EmptyTitle.Text = $"No {edition.Label()} worlds here";
+            EmptyText.Text = $"Looked in {paths.WorldsFor(edition)}\n" +
+                             $"If your worlds are {other.Label()} worlds, switch at the top left. " +
+                             "To get a world from a friend, use Receive World below.";
+        }
+
+        var running = GameProcess.FindRunning();
+        GameRunningWarning.IsVisible = running.Count > 0;
+        GameRunningText.Text = $"⚠️ {string.Join(", ", running)} seems to be open. Save and exit your world before " +
+                               "transferring it, otherwise your friend gets an older version.";
+    }
+
+    private static WorldDisplayInfo ToCard(WorldInfo world, string status) => new()
+    {
+        World = world,
+        Name = world.Title,
+        FileName = world.Title == world.Name ? "" : world.Name,
+        SizeFormatted = $"{Format.Size(world.TotalBytes)} ({world.Files.Count} files)",
+        LastModified = $"Modified {Format.Ago(world.LastModified)}",
+        Status = status
+    };
+
+    //who we got it from, when it came from someone
+    private static string ActiveStatus(WorldInfo world)
+    {
+        var hosts = WorldHistoryStore.Load(AppServices.Paths, world.Edition, world.Name).Hosts;
+        return hosts.Count >= 2 ? $"Received from {hosts[^2].Name}" : "";
+    }
+
+    private static string AwayStatus(WorldInfo world)
+    {
+        var history = WorldHistoryStore.Load(AppServices.Paths, world.Edition, world.Name);
+
+        return history.HandedTo != null && history.HandedAt != null
+            ? $"With {history.HandedTo} since {Format.Date(history.HandedAt.Value)}"
+            : "Disabled on this computer";
     }
 
     private void OnWorldClicked(object? sender, PointerPressedEventArgs e)
     {
         //finding out which world was clicked
-        if (e.Source is Control control)
+        if (e.Source is Control control && control.DataContext is WorldDisplayInfo card)
         {
-            var world = control.DataContext as WorldDisplayInfo;
-            if (world != null)
-            {
-                //go to detail page
-                _mainWindow.NavigateToWorldDetails(new WorldInfo 
-                { 
-                    Name = world.Name, 
-                    Files = world.Files 
-                });
-            }
+            //go to detail page
+            _mainWindow.NavigateToWorldDetails(card.World);
         }
     }
 
-    private string CalculateSize(WorldInfo world)
+    private void OnRestoreClicked(object? sender, RoutedEventArgs e)
     {
-        long totalBytes = 0;
-        foreach (var file in world.Files)
-        {
-            var filePath = Path.Combine(Paths.Worlds, file);
-            if (File.Exists(filePath))
-            {
-                totalBytes += new FileInfo(filePath).Length;
-            }
-        }
-        
-        double mb = totalBytes / (1024.0 * 1024.0);
-        return $"{mb:F2} MB ({world.Files.Count} files)";
-    }
+        if (sender is not Control { DataContext: WorldDisplayInfo card }) return;
 
-    private string GetLastModified(WorldInfo world)
-    {
-        var dates = new List<DateTime>();
-        foreach (var file in world.Files)
+        try
         {
-            var filePath = Path.Combine(Paths.Worlds, file);
-            if (File.Exists(filePath))
-            {
-                dates.Add(File.GetLastWriteTime(filePath));
-            }
+            var result = WorldRestorer.RestoreDisabledWorld(AppServices.Paths, card.World.Edition, card.World.Name);
+
+            LoadWorlds();
+
+            NoticeText.Text = result.BackupOfReplaced == null
+                ? $"✅ {result.World.Title} is back in your world list."
+                : $"✅ {result.World.Title} is back. The version that was in your list was saved first, you find it in the world's history.";
+            NoticeText.IsVisible = true;
         }
-        
-        if (dates.Count == 0) return "Unknown";
-        
-        var latest = dates.Max();
-        var timeAgo = DateTime.Now - latest;
-        
-        if (timeAgo.TotalHours < 1)
-            return $"Modified {(int)timeAgo.TotalMinutes} minutes ago";
-        if (timeAgo.TotalDays < 1)
-            return $"Modified {(int)timeAgo.TotalHours} hours ago";
-        
-        return $"Modified {latest:yyyy-MM-dd HH:mm}";
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            NoticeText.Text = $"❌ Could not restore: {ex.Message}";
+            NoticeText.IsVisible = true;
+        }
     }
 }
-
