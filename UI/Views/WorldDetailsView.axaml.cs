@@ -1,11 +1,12 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Threading;
 using System;
+using System.IO;
 using System.Linq;
-using System.Net;
-using System.Net.Sockets;
+using System.Threading;
 using System.Threading.Tasks;
+using TerrariaWorldSwitcher;
+using UI.Models;
 
 namespace UI.Views;
 
@@ -13,105 +14,202 @@ public partial class WorldDetailsView : UserControl
 {
     private readonly MainWindow _mainWindow;
     private readonly WorldInfo _world;
-    private bool _isTransferring = false;
-    
+
+    //not null while a transfer is running
+    private CancellationTokenSource? _cancel;
+    private bool _transferred;
+
     public WorldDetailsView(MainWindow mainWindow, WorldInfo world)
     {
         InitializeComponent();
         _mainWindow = mainWindow;
         _world = world;
-        
-        WorldNameText.Text = $"🗺️ {world.Name}";
-        WorldInfoText.Text = $"{world.Files.Count} files";
+
+        WorldNameText.Text = $"🗺️ {world.Title}";
+        WorldInfoText.Text = $"{world.Edition.Label()}  ·  {Format.Size(world.TotalBytes)}  ·  {world.Files.Count} files  ·  " +
+                             $"modified {Format.Ago(world.LastModified)}";
+
+        StatusText.Text = "Ready to transfer. Your friend becomes the host, and your copy is archived and " +
+                          "disabled once they confirm they have the world.";
+
+        ShowGameWarning();
     }
+
+    //the transfer ends up here when it is done or failed, the test waits on it
+    public Task? Transfer { get; private set; }
 
     private void OnBackClicked(object? sender, RoutedEventArgs e)
     {
         _mainWindow.NavigateToWorldList();
     }
 
-    private async void OnTransferHostClicked(object? sender, RoutedEventArgs e)
+    private void OnHistoryClicked(object? sender, RoutedEventArgs e)
     {
-        if (_isTransferring) return;
-        
-        _isTransferring = true; //TODO maybe for consistensy check with our already present app states
-        TransferButton.IsEnabled = false;
-        
+        _mainWindow.NavigateToWorldHistory(_world);
+    }
+
+    private void OnCancelClicked(object? sender, RoutedEventArgs e)
+    {
+        _cancel?.Cancel();
+    }
+
+    private void OnTransferHostClicked(object? sender, RoutedEventArgs e)
+    {
+        //after a successful transfer the same button brings back to the list
+        if (_transferred)
+        {
+            _mainWindow.NavigateToWorldList();
+            return;
+        }
+
+        if (_cancel != null) return;
+
+        Transfer = RunTransferAsync();
+    }
+
+    private async Task RunTransferAsync()
+    {
+        var settings = AppServices.LoadSettings();
+        var cancel = _cancel = new CancellationTokenSource();
+
+        SetTransferring(true);
+        ShowGameWarning();
+        StatusText.Text = "Preparing world...";
+        TransferProgress.Value = 0;
+        ProgressText.Text = "";
+
+        var options = new SendOptions
+        {
+            SenderName = settings.DisplayName,
+            Port = settings.Port,
+            BindAddress = AppServices.BindAddress
+        };
+
+        //Progress<T> brings the updates back on the ui thread (we must be on the ui thread to mess with ui)
+        var progress = new Progress<TransferUpdate>(OnProgress);
+
         try
         {
-            StatusText.Text = "Preparing world...";
-            
-            await Task.Run(() =>
-            {
-                //stage world
-                var stagingDir = WorldStager.StageWorld(_world);
-                
-                //zip world
-                var zipPath = WorldZipper.ZipWorld(stagingDir, _world.Name);
-                
-                //pretty self explanatory
-                var localIp = GetLocalIPAddress();
-                
-                //Update ui thread (because we must be on the ui thread to mess with ui)
-                Dispatcher.UIThread.Post(() =>
-                {
-                    StatusText.Text = "Waiting for client connection...";
-                    IpText.Text = $"Your IP: {localIp}";
-                    IpBox.IsVisible = true;
-                    ProgressPanel.IsVisible = true;
-                });
-                
-                //Send world (no actions can be done until sent)
-                WorldSender.SendWorld(zipPath, (sent, total) =>
-                {
-                    var percent = (int)((sent * 100) / total);
-                    
-                    Dispatcher.UIThread.Post(() =>
-                    {
-                        TransferProgress.Value = percent;
-                        ProgressText.Text = $"{percent}% ({sent / (1024 * 1024)} MB / {total / (1024 * 1024)} MB)";
-                    });
-                });
-                
-                //archive and disable
-                var archivedPath = WorldArchiver.Archive(zipPath, _world.Name);
-                WorldArchiver.UpdateHistory(System.IO.Path.GetDirectoryName(archivedPath)!);
-                
-                WorldDisabler.Disable(_world);
-                
-                //cleanup
-                WorldStager.CleanStaging(stagingDir);
-                
-                //success
-                Dispatcher.UIThread.Post(() =>
-                {
-                    StatusText.Text = "✅ Transfer completed successfully!";
-                    ProgressText.Text = "World has been transferred and disabled locally.";
-                    TransferButton.Content = "✅ Transfer Complete";
-                });
-            });
+            //Task.Run because zipping a big world takes a moment and must not freeze the window
+            var result = await Task.Run(() =>
+                WorldSender.SendAsync(AppServices.Paths, _world, options, progress, cancel.Token));
+
+            //success
+            _transferred = true;
+            IpBox.IsVisible = false;
+            TransferProgress.Value = 100;
+            StatusText.Text = $"✅ {result.ReceiverName} is now hosting {_world.Title}!";
+            ProgressText.Text = "Your copy was archived and disabled. It comes back when the world is sent back to you.";
+            TransferButton.Content = "✅ Back to my worlds";
+            HistoryButton.IsVisible = false;
         }
-        catch (Exception ex)
+        catch (OperationCanceledException)
         {
-            StatusText.Text = $"❌ Error: {ex.Message}";
-            TransferButton.IsEnabled = true;
-            _isTransferring = false;
+            StatusText.Text = "Transfer cancelled. Your world was not touched.";
+            IpBox.IsVisible = false;
+            ProgressPanel.IsVisible = false;
+        }
+        catch (Exception ex) when (ex is TransferException or IOException or UnauthorizedAccessException)
+        {
+            StatusText.Text = $"❌ {ex.Message}";
+            IpBox.IsVisible = false;
+            ProgressPanel.IsVisible = false;
+        }
+        finally
+        {
+            _cancel = null;
+            cancel.Dispose();
+            SetTransferring(false);
         }
     }
-    
-    private string GetLocalIPAddress()
+
+    private void OnProgress(TransferUpdate update)
     {
-        try
+        //a late update must not overwrite the final message
+        if (_cancel == null) return;
+
+        switch (update.Stage)
         {
-            var host = Dns.GetHostEntry(Dns.GetHostName());
-            var ip = host.AddressList
-                .FirstOrDefault(ip => ip.AddressFamily == AddressFamily.InterNetwork);
-            
-            return ip?.ToString() ?? "Unknown";
+            case TransferStage.WaitingForPeer:
+                ShowAddresses();
+                StatusText.Text = "Waiting for your friend to connect...";
+                TransferProgress.Value = 0;
+                break;
+
+            case TransferStage.PeerConnected:
+                StatusText.Text = $"{update.Peer} connected. Sending world...";
+                ProgressText.Text = "";
+                break;
+
+            case TransferStage.Transferring:
+                TransferProgress.Value = update.Percent;
+                ProgressText.Text = $"{update.Percent}% ({Format.Size(update.Bytes)} / {Format.Size(update.Total)})";
+                break;
+
+            case TransferStage.Verifying:
+                StatusText.Text = $"Waiting for {update.Peer} to confirm the world arrived...";
+                break;
+
+            case TransferStage.Finalizing:
+                StatusText.Text = "Archiving and disabling your copy...";
+                break;
+
+            case TransferStage.AttemptFailed:
+                //we are listening again, the friend can retry
+                ProgressText.Text = $"Last attempt failed: {update.Message} Your world was not touched, they can try again.";
+                break;
         }
-        catch
-        {
-            return "Unable to detect IP";
-        }
+    }
+
+    private void ShowAddresses()
+    {
+        int port = AppServices.LoadSettings().Port;
+
+        var addresses = NetworkInfo.GetLocalAddresses()
+            .Select(a => new AddressDisplayInfo
+            {
+                Address = TransferProtocol.FormatAddress(a.Address, port),
+                Adapter = a.Adapter
+            })
+            .ToList();
+
+        AddressList.ItemsSource = addresses;
+        NoAddressText.IsVisible = addresses.Count == 0;
+        NetworkHintText.Text =
+            "These work on the same network (home Wi-Fi, LAN) or over a shared VPN like Tailscale, ZeroTier or Radmin. " +
+            $"Over the internet your friend needs your public IP, and your router must forward TCP port {port} to this computer.";
+
+        IpBox.IsVisible = true;
+        ProgressPanel.IsVisible = true;
+    }
+
+    private async void OnCopyAddressClicked(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: AddressDisplayInfo address } button) return;
+
+        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (clipboard == null) return;
+
+        await clipboard.SetTextAsync(address.Address);
+        button.Content = "Copied";
+    }
+
+    private void SetTransferring(bool transferring)
+    {
+        //the two buttons share the same spot
+        TransferButton.IsVisible = !transferring;
+        CancelButton.IsVisible = transferring;
+        BackButton.IsEnabled = !transferring;
+        HistoryButton.IsEnabled = !transferring;
+        _mainWindow.SetBusy(transferring);
+    }
+
+    private void ShowGameWarning()
+    {
+        var running = GameProcess.FindRunning();
+
+        GameRunningWarning.IsVisible = running.Count > 0;
+        GameRunningText.Text = $"⚠️ {string.Join(", ", running)} seems to be open. Save and exit the world first, " +
+                               "otherwise your friend gets an older version.";
     }
 }

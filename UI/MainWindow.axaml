@@ -1,19 +1,57 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="UI.MainWindow"
-        Title="Terraria World Host Transfer"
+        Title="Terraria World Switcher"
         Width="1000" Height="700"
         MinWidth="800" MinHeight="600"
         Background="#1E1E1E"
-        Icon="avares://UI/Assets/TerrariaWorldSwitcherLogoV2.png">
-        <!-- UNFORTUNATELY v3 looks better (unfortunate because damn whole left side gone) and v2.5 doesnt change a thing so maybe TODO check how desktop apps manage icons (maybe windows docs)-->    
-    
-    <Grid RowDefinitions="*, Auto">
+        Icon="/Assets/TerrariaWorldSwitcherLogoV2.png">
+        <!-- UNFORTUNATELY v3 looks better (unfortunate because damn whole left side gone) and v2.5 doesnt change a thing.
+             The exe / taskbar icon is Assets/app.ico (ApplicationIcon in UI.csproj), built from this same V2 image. -->
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Top bar: which game, and who you are -->
+        <Border Grid.Row="0"
+                Background="#252526"
+                BorderBrush="#3F3F46"
+                BorderThickness="0,0,0,1"
+                Padding="20,10">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
+                    <ToggleButton x:Name="TModLoaderOption"
+                                  Classes="segment"
+                                  Content="tModLoader"
+                                  Click="OnEditionClicked"/>
+                    <ToggleButton x:Name="VanillaOption"
+                                  Classes="segment"
+                                  Content="Vanilla"
+                                  Click="OnEditionClicked"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="Playing as"
+                               VerticalAlignment="Center"
+                               FontSize="13"
+                               Opacity="0.6"/>
+                    <TextBox x:Name="NameInput"
+                             Width="190"
+                             MaxLength="32"
+                             Watermark="Your name"
+                             VerticalAlignment="Center"
+                             LostFocus="OnNameLostFocus"
+                             KeyDown="OnNameKeyDown"
+                             ToolTip.Tip="The name your friends see in a world's hosting history"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
         <!-- Page content will get displayed here -->
-        <ContentControl x:Name="PageContent" Grid.Row="0" />
-        
+        <ContentControl x:Name="PageContent" Grid.Row="1" />
+
         <!-- "Receive world" button always here -->
-        <Border Grid.Row="1" 
+        <Border Grid.Row="2"
                 BorderThickness="0,1,0,0"
                 Padding="20,15">
             <Border.Background>
@@ -30,21 +68,23 @@
                     <GradientStop Color="#3F3F46" Offset="1"/>
                 </LinearGradientBrush>
             </Border.BorderBrush>
-    
-            <StackPanel Orientation="Horizontal" 
+
+            <StackPanel Orientation="Horizontal"
                         HorizontalAlignment="Center"
                         Spacing="15">
-                <TextBlock Text="📥" 
+                <TextBlock Text="📥"
                            FontSize="20"
                            VerticalAlignment="Center"/>
                 <TextBlock Text="Want to receive a world from another host?"
                            VerticalAlignment="Center"
                            Opacity="0.8"/>
-                <Button Content="Receive World"
+                <Button x:Name="ReceiveButton"
+                        Content="Receive World"
                         Click="OnReceiveWorldClicked"
                         Classes="primary"
                         Height="36"
-                        Padding="20,0"/>
+                        Padding="20,0"
+                        VerticalContentAlignment="Center"/>
             </StackPanel>
         </Border>
     </Grid>
