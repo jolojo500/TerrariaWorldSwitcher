@@ -53,6 +53,8 @@ Pick **tModLoader** or **Vanilla** at the top left, and set your name at the top
 
 When the world comes back to you later, it simply replaces your old copy.
 
+That's it. Clean, simple, direct.
+
 ### Same network or not?
 
 | Situation | What to do |
@@ -199,16 +201,25 @@ receiver -> sender    Receipt           checksum matched and the world is instal
 
 ## Planned Features
 
-- [x] Vanilla Terraria support
-- [x] World history viewer with restore from any version
-- [x] Auto-detect local network IPs
-- [x] User name and hosting rotation
-- [ ] Transfers over the internet without port forwarding (UPnP, or letting either side be the one that listens)
 - [ ] Steam integration for friend discovery and other utils
-- [ ] QR code / single invite code for easy sharing
+- [x] World history viewer with restore from any version
+- [ ] QR code for easy IP sharing
+- [x] Auto-detect local network IPs
+- [ ] Port forwarding helper for internet transfers
+- [x] Vanilla Terraria support
+- [x] User name and hosting rotation
+- [ ] Single invite code instead of an IP address
 - [ ] Encrypted transfer with a pairing code
 - [ ] Tell apart two worlds with the same file name
 - [ ] Custom save folders and tModLoader preview/dev folders
+
+### Possible avenues for transfers over the internet
+
+Today a transfer between two different networks needs the sender to forward a port on their router, or both players on the same VPN. Most people who play with "Play via Steam" never touched their router, so this is the main thing left to make simpler. Ideas, from least to most work:
+
+- **UPnP (automatic port forwarding).** Most home routers let a program ask them to open a port by itself, and close it again afterwards. The app would do that when you click "Start Transfer" and show your public address, so nobody has to open the router's settings. It works on many home routers but not all (some have it turned off, and it does not work behind a provider-level NAT, common on mobile and some fiber connections). This is the "port forwarding helper" above.
+- **Either side can be the one that listens.** Right now the sender always waits and the receiver always connects. If the app allowed the opposite, a transfer would work as soon as **one** of the two players can be reached, whichever it is.
+- **Steam networking.** Steam can relay a connection between two friends without any open port, the same way "Play via Steam" does, and it knows your friends list. It is the most complete answer and goes with the Steam integration above, but it is also the biggest piece of work.
 
 ---
 
